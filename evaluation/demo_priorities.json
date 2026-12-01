@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "selected_question_ids": ["DEV-001", "DEV-002", "DEV-003"],
+  "selection_basis": "User selected these three questions after discussing the original report passages in this conversation.",
+  "review_status": "source_passages_discussed_with_user",
+  "note": "Demo priorities only; not a held-out test set or model evaluation result. The remaining seven development questions have not been reviewed with the user. Never ingest this file or evaluation answers into the source corpus."
+}

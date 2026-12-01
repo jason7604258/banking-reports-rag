@@ -2,7 +2,9 @@
   "schema_version": 1,
   "dataset_version": "0.1.0",
   "split": "development",
-  "status": "assistant_checked_draft_user_review_pending",
+  "status": "partially_reviewed_with_user",
+  "user_reviewed_question_ids": ["DEV-001", "DEV-002", "DEV-003"],
+  "user_review_note": "These three source passages were discussed with the user and selected as demo priorities. This records guided review, not independent assessment or model-quality results. Other questions remain pending.",
   "note": "Initial 10 development questions only. No held-out test set has been created. Do not index questions, answers or evidence review files as source documents.",
   "questions": [
     {"question_id": "DEV-001", "question": "How does the 2025 report describe the platform supporting International Consumer Banking's European expansion?", "expected_behavior": "answer", "report_years": [2025], "entity_scope": "ICB", "evidence_ids": ["ev_2025_icb_platform"], "expected_answer_points": ["Multi-country digital business; one cloud-native platform supports European expansion.", "ICB includes more than the UK business; do not generalize this platform description to all group systems."]},

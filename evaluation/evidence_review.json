@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "review_date": "2026-10-24",
-  "review_method": "Codex reviewed complete selected page text, independently cross-checked source facts, and visually inspected six rendered PDF pages. User review is pending.",
+  "review_method": "Codex reviewed complete selected page text, independently cross-checked source facts, and visually inspected six rendered PDF pages. The user has discussed source evidence for DEV-001, DEV-002 and DEV-003; other user review remains pending.",
   "status": "assistant_checked_development_draft",
   "source_snapshot_reference": "data/source_manifest.json",
   "evidence": [

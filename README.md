@@ -2,7 +2,7 @@
 
 A Python project for querying annual reports with verifiable evidence and comparing digital strategy disclosures across reporting years. Initial case study: JPMorganChase / Chase.
 
-**Status:** Phase 1 source preparation. No RAG model, search index, API or user interface has been built yet. This repository is independent of the Unity dissertation project.
+**Status:** Phase 1 source preparation is complete. Phase 2 has started with six reviewed source passages on two 2025 report pages. No RAG model, search index, API or user interface has been built yet. This repository is independent of the Unity dissertation project.
 
 ## Scope
 
@@ -33,15 +33,34 @@ On macOS, the downloader also loads OS-provided trusted certificate roots when a
 
 `verify_phase1.py` checks the downloaded hashes and reviewed evidence references. These are source and project-integrity checks, not model-quality scores.
 
+## Phase 2 source-chunk pilot
+
+The user selected DEV-001, DEV-002 and DEV-003 as the initial demo priorities. Their source passages have been discussed; the remaining development questions and a separate held-out test set still need review/preparation.
+
+After the Phase 1 setup, run:
+
+```bash
+python scripts/prepare_pilot_chunks.py
+python -m unittest discover -s tests -v
+```
+
+The pilot reads the pinned PDF snapshot directly and writes raw pages, reviewed passages, source-linked chunks and a summary to `data/processed/phase2_pilot/`. The current six passages all fit below the default 180-word limit, yielding six chunks; overlapping splits are tested separately. Counts are whitespace-delimited words, not model tokens.
+
+Source anchors, printed page labels, scope boundaries and a small set of typographic repairs are manually reviewed in `data/pilot_passage_annotations.json`. This is **not automatic full-report extraction**. It separates Chase UK banking figures from Personal Investing figures and links the ICB paragraph to footnote 10 on another page. Evaluation questions and answers are never read by ingestion. See `docs/PHASE2_STATUS.md` for coverage, limitations and next work.
+
 ## Files
 
 - `data/source_manifest.json`: exact local source snapshot and official URLs.
+- `data/pilot_passage_annotations.json`: reviewed source-span boundaries and metadata for the small Phase 2 pilot.
 - `data/raw/`: original PDFs, excluded from Git.
 - `data/processed/`: generated text/audits, excluded from Git.
 - `evaluation/dev_questions.json`: the initial development questions and their reviewed evidence. Never ingest evaluation answers into a future RAG index.
 - `evaluation/evidence_review.json`: reviewed page references, text anchors and review notes for this source snapshot.
 - `docs/PROJECT_PLAN.md`: development plan, architecture and later evaluation scope.
-- `docs/PHASE1_STATUS.md`: what has been completed, environment findings and next steps.
+- `docs/PHASE1_STATUS.md`: source preparation and environment findings.
+- `docs/PHASE2_STATUS.md`: the current pilot, explicit limits and remaining Phase 2 work.
+- `evaluation/demo_priorities.json`: the three user-selected development questions; excluded from ingestion.
+- `tests/`: source provenance, scope separation and footnote regression checks using the standard library.
 - `docs/FIRST_10_QUESTIONS.md`: Chinese guide to the initial development questions.
 - `scripts/`: reproducible source preparation and verification.
 
@@ -58,6 +77,6 @@ LoRA and complex financial-table reasoning are later experiments, dependent on a
 
 ## References and source handling
 
-Architecture reference: [choeyunbeom/arxiv_rag_system](https://github.com/choeyunbeom/arxiv_rag_system). This Phase 1 implementation was written for this project; no source code from that repository has been copied.
+Architecture reference: [choeyunbeom/arxiv_rag_system](https://github.com/choeyunbeom/arxiv_rag_system). This implementation was written for this project; no source code from that repository has been copied.
 
 Annual reports remain their respective owner's material. Raw PDFs and generated full-text exports are kept outside Git tracking; official download URLs and local preparation scripts are provided. This is an independent learning/portfolio project.

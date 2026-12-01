@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "corpus_version": "phase2-pilot-v1",
+  "extractor": "pypdf",
+  "extractor_version": "6.10.0",
+  "status": "assistant_visually_reviewed_source_annotations",
+  "coverage": "Six selected source passages on two reviewed pages, not full-page or full-report ingestion. Source anchors and typographic repairs are manually reviewed pilot annotations, not automatic section or scope detection.",
+  "documents": [{"document_id": "jpmc_annual_report_2025", "sha256": "2a3ee9733eafd01e7667c5540fbd797c4cc688d14f00638a877f5623d1316d9d"}],
+  "typographic_repairs": [
+    {"from": "busi - ness", "to": "business"},
+    {"from": "strate - gies", "to": "strategies"},
+    {"from": "con - tinue", "to": "continue"},
+    {"from": "momen - tum", "to": "momentum"},
+    {"from": "perfor - mance", "to": "performance"},
+    {"from": "prod - uct", "to": "product"},
+    {"from": "invest - ments", "to": "investments"},
+    {"from": "J.P . Morgan", "to": "J.P. Morgan"},
+    {"from": "initiatives 10 alongside", "to": "initiatives [10] alongside"}
+  ],
+  "passages": [
+    {"passage_id": "icb-platform", "document_id": "jpmc_annual_report_2025", "pdf_page_number": 57, "printed_page_label": "55", "letter_id": "marianne-lake-ccb-2025", "section_path": ["CCB letter", "Building an international consumer bank"], "role": "body", "entity_scope": "ICB", "geography": "international_Europe", "scope_anchor": "In ICB, we’re", "start_anchor": "This is the first year", "end_anchor": "through a single, cloud-native platform.", "footnote_refs": [10]},
+    {"passage_id": "ccb-icb-strategies", "document_id": "jpmc_annual_report_2025", "pdf_page_number": 57, "printed_page_label": "55", "letter_id": "marianne-lake-ccb-2025", "section_path": ["CCB letter", "Building an international consumer bank"], "role": "body", "entity_scope": "mixed", "geography": "unspecified", "scope_anchor": "While CCB and ICB", "start_anchor": "While CCB and ICB have distinct", "end_anchor": "other’s success.", "footnote_refs": []},
+    {"passage_id": "chase-uk-bank-metrics", "document_id": "jpmc_annual_report_2025", "pdf_page_number": 57, "printed_page_label": "55", "letter_id": "marianne-lake-ccb-2025", "section_path": ["CCB letter", "Building an international consumer bank", "Chase UK"], "role": "body", "entity_scope": "Chase_UK", "geography": "UK", "scope_anchor": "Chase U.K.", "start_anchor": "Chase U.K. has shown strong", "end_anchor": "over $35 billion in balances.", "footnote_refs": []},
+    {"passage_id": "personal-investing", "document_id": "jpmc_annual_report_2025", "pdf_page_number": 57, "printed_page_label": "55", "letter_id": "marianne-lake-ccb-2025", "section_path": ["CCB letter", "Building an international consumer bank", "J.P. Morgan Personal Investing"], "role": "body", "entity_scope": "JPM_Personal_Investing", "geography": "unspecified", "scope_anchor": "Personal Investing", "start_anchor": "Our invest -", "end_anchor": "wealth technology platform.", "footnote_refs": []},
+    {"passage_id": "icb-germany-plan", "document_id": "jpmc_annual_report_2025", "pdf_page_number": 57, "printed_page_label": "55", "letter_id": "marianne-lake-ccb-2025", "section_path": ["CCB letter", "Building an international consumer bank", "Germany expansion plan"], "role": "body", "entity_scope": "ICB", "geography": "Germany", "scope_anchor": "Germany", "start_anchor": "We are expanding into Germany", "end_anchor": "a customer-first proposition.", "footnote_refs": [], "temporal_context": "Forward-looking Q2 2026 plan in the source, not confirmation of a completed launch."},
+    {"passage_id": "icb-financial-reporting-note", "document_id": "jpmc_annual_report_2025", "pdf_page_number": 59, "printed_page_label": "57", "letter_id": "marianne-lake-ccb-2025", "section_path": ["CCB letter", "Footnotes", "10"], "role": "footnote", "footnote_number": 10, "entity_scope": "ICB_reporting", "geography": "unspecified", "scope_anchor": "International Consumer initiatives", "start_anchor": "10 International Consumer initiatives", "end_anchor": "reflected in Corporate.", "footnote_refs": []}
+  ]
+}
