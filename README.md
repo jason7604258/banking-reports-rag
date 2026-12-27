@@ -2,7 +2,7 @@
 
 A Python project for querying annual reports with verifiable evidence and comparing digital strategy disclosures across reporting years. Initial case study: JPMorganChase / Chase.
 
-**Status:** Phase 1 source preparation is complete. Phase 2 has started with six reviewed source passages on two 2025 report pages. No RAG model, search index, API or user interface has been built yet. This repository is independent of the Unity dissertation project.
+**Status.** Phase 1 source preparation is complete. A command-line keyword search ranks six reviewed passages from two pages of the 2025 report and returns their text and PDF references. Coverage of the 2024 report, vector retrieval and answer generation are future work for this pilot.
 
 ## Scope
 
@@ -47,6 +47,17 @@ python -m unittest discover -s tests -v
 The pilot reads the pinned PDF snapshot directly and writes raw pages, reviewed passages, source-linked chunks and a summary to `data/processed/phase2_pilot/`. The current six passages all fit below the default 180-word limit, yielding six chunks; overlapping splits are tested separately. Counts are whitespace-delimited words, not model tokens.
 
 Source anchors, printed page labels, scope boundaries and a small set of typographic repairs are manually reviewed in `data/pilot_passage_annotations.json`. This is **not automatic full-report extraction**. It separates Chase UK banking figures from Personal Investing figures and links the ICB paragraph to footnote 10 on another page. Evaluation questions and answers are never read by ingestion. See `docs/PHASE2_STATUS.md` for coverage, limitations and next work.
+
+## Search the pilot passages
+
+After generating the pilot chunks, run either example from the repository root.
+
+```bash
+python scripts/keyword_search.py "What customer and balance figures does the 2025 report disclose for Chase UK?" --year 2025
+python scripts/keyword_search.py "customers balances" --year 2025 --scope Chase_UK
+```
+
+The search first selects the requested report year and optional exact business label. It ranks passages by the number of distinct query words found in the original passage text. The JSON results include the matched words, excerpt, business label, printed page and a link to the official PDF page. An empty list means the search found no matching passage in the selected pilot data. The retrieval checks and an example of a weak match are in [the pilot notes](evaluation/phase1_retrieval_notes.md).
 
 ## Files
 
