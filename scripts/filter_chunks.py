@@ -28,7 +28,7 @@ def iter_chunks(
 
 def print_filtered_chunks(path: Path, report_year: int, entity_scope: str) -> None:
     found = False
-    for chunk in iter_chunks(path, report_year, entity_scope):
+    for chunk in iter_chunks(path, report_year, entity_scope):  # Each yield runs this loop body once.
         print(chunk["passage_id"], chunk["pdf_page_number"])
         print(chunk["chunk_text"])
         found = True
