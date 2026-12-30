@@ -27,10 +27,28 @@ class TwoYearSample(unittest.TestCase):
 
         # Only the test reads the development questions, after both builds finish.
         questions = json.loads((PROJECT / "evaluation/dev_questions.json").read_text())["questions"]
-        cls.questions = {q["question_id"]: q["question"] for q in questions}
+        cls.questions = {q["question_id"]: q for q in questions}
+
+    def test_scoped_demo_results_match_reviewed_passages_and_pages(self):
+        evaluation = PROJECT / "evaluation"
+        demo = json.loads((evaluation / "demo_priorities.json").read_text(encoding="utf-8"))
+        evidence = json.loads((evaluation / "evidence_review.json").read_text(encoding="utf-8"))
+        pages = {e["evidence_id"]: (e["document_id"], e["pdf_page_number"]) for e in evidence["evidence"]}
+        self.assertCountEqual(demo["selected_question_ids"], demo["scoped_examples"].keys())
+        for key, case in demo["scoped_examples"].items():
+            with self.subTest(question=key):
+                item = self.questions[key]
+                (year,) = item["report_years"]
+                hits = search_chunks(item["question"], self.combined, report_year=year,
+                                     entity_scope=item["entity_scope"])
+                self.assertTrue(hits)
+                best = hits[0]
+                self.assertEqual(best["passage_id"], case["expected_passage_id"])
+                self.assertIn((best["document_id"], best["pdf_page_number"]),
+                              [pages[e] for e in item["evidence_ids"]])
 
     def test_new_group_passage_has_both_reviewed_facts_and_pdf_reference(self):
-        question = self.questions["DEV-006"]
+        question = self.questions["DEV-006"]["question"]
         self.assertEqual(search_chunks(question, self.original, report_year=2024), [])
         hits = search_chunks(question, self.combined, report_year=2024)
         self.assertEqual(len(hits), 1)
@@ -53,7 +71,7 @@ class TwoYearSample(unittest.TestCase):
 
     def test_uk_question_still_ranks_the_bank_first(self):
         for path in (self.original, self.combined):
-            hits = search_chunks(self.questions["DEV-002"], path, report_year=2025)
+            hits = search_chunks(self.questions["DEV-002"]["question"], path, report_year=2025)
             self.assertEqual(hits[0]["passage_id"], "chase-uk-bank-metrics")
             self.assertEqual(hits[0]["pdf_page_number"], 57)
 

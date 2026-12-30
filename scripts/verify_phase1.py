@@ -44,7 +44,7 @@ def verify(root: Path) -> dict:
             assert set(question["report_years"]).issubset(years), question["question_id"]
     return {"source_hashes_verified": len(sources), "evidence_records_verified": len(evidence),
             "development_questions_verified": len(questions), "held_out_test_questions": 0,
-            "note": "Integrity checks pass; no RAG model or quality evaluation has run. User review of development answers is pending."}
+            "note": "Source integrity and evidence references verified. Retrieval and answer quality require separate evaluation."}
 
 
 if __name__ == "__main__":

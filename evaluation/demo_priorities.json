@@ -1,7 +1,20 @@
 {
   "schema_version": 1,
   "selected_question_ids": ["DEV-001", "DEV-002", "DEV-003"],
-  "selection_basis": "User selected these three questions after discussing the original report passages in this conversation.",
-  "review_status": "source_passages_discussed_with_user",
-  "note": "Demo priorities only; not a held-out test set or model evaluation result. The remaining seven development questions have not been reviewed with the user. Never ingest this file or evaluation answers into the source corpus."
+  "selection_basis": "These 2025 disclosures cover a platform strategy, customer measures for adjacent businesses and a financial reporting footnote on a separate page.",
+  "scoped_examples": {
+    "DEV-001": {
+      "purpose": "Locate the platform supporting European expansion.",
+      "expected_passage_id": "icb-platform"
+    },
+    "DEV-002": {
+      "purpose": "Separate Chase UK banking customers and balances from personal investing figures.",
+      "expected_passage_id": "chase-uk-bank-metrics"
+    },
+    "DEV-003": {
+      "purpose": "Find the reporting footnote even when a narrative passage ranks first without a scope filter.",
+      "expected_passage_id": "icb-financial-reporting-note"
+    }
+  },
+  "note": "Each check uses the full question, report year and business scope from dev_questions.json. These are development cases. Keep expected results outside the search corpus."
 }

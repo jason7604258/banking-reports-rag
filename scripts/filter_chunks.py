@@ -1,4 +1,4 @@
-"""Read the pilot JSONL and display chunks for a report year and business."""
+"""Filter annual report passages by report year and business scope."""
 
 import argparse
 import json
@@ -23,26 +23,23 @@ def chunk_path(two_year: bool) -> Path:
 def iter_chunks(
     path: Path, report_year: int | None = None, entity_scope: str | None = None
 ) -> Iterator[dict]:
+    """Stream matching chunks in file order. Omitted filters accept all values."""
     with path.open(encoding="utf-8") as file:
         for line in file:
-            # Each line holds one passage together with its year, scope and source page.
             chunk = json.loads(line)
-            # None means the caller left this filter open. A mismatch skips to the next line.
             if report_year is not None and chunk["report_year"] != report_year:
                 continue
             if entity_scope is not None and chunk["entity_scope"] != entity_scope:
                 continue
-            # Hand one matching passage to the caller, then resume here when it asks for another.
             yield chunk
 
 
 def print_filtered_chunks(path: Path, report_year: int, entity_scope: str) -> None:
     found = False
-    for chunk in iter_chunks(path, report_year, entity_scope):  # Each yield runs this loop body once.
+    for chunk in iter_chunks(path, report_year, entity_scope):
         print(chunk["passage_id"], chunk["pdf_page_number"])
         print(chunk["chunk_text"])
         found = True
-    # Wait until we have checked every passage before reporting an empty result.
     if not found:
         print(f"No chunks found for {entity_scope} in {report_year}.")
 

@@ -52,7 +52,7 @@ Each source card should show the report, business scope, PDF page, printed label
 
 ## Evaluation design
 
-The [ten initial development questions](../evaluation/dev_questions.json) cover source lookup, comparison, ambiguity and insufficient evidence. [Three demo priorities](../evaluation/demo_priorities.json) guide early examples. The [evidence review](../evaluation/evidence_review.json) records page references and anchors. No held-out scores are available.
+The [ten initial development questions](../evaluation/dev_questions.json) cover source lookup, comparison, ambiguity and insufficient evidence. The [retrieval checks](../evaluation/README.md) cover three scoped examples and their expected sources. The [evidence review](../evaluation/evidence_review.json) records page references and anchors. No held-out scores are available.
 
 The target is 20 development questions and 30 held-out questions. The proposed held-out set covers 10 single facts, 6 cross-year comparisons, 6 strategy summaries, 4 insufficient-evidence cases and 4 ambiguous questions. Keep paraphrases in the same split and freeze the test set before tuning. Version any subsequent changes to questions, evidence or answer keys and rerun all configurations.
 

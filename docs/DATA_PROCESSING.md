@@ -64,7 +64,7 @@ python scripts/keyword_search.py "LLM Suite" --year 2024 --two-year
 
 The [filter](../scripts/filter_chunks.py) selects the report year. When the query includes `--scope`, it also requires an exact match on the business label. The [search function](../scripts/keyword_search.py) lowercases English terms, joins dotted initials such as `U.K.` and removes common words. It ranks eligible chunks by the number of distinct query terms in `chunk_text`. Chunks with no shared terms drop out. Ties retain file order.
 
-The 2024 query above returns `group-llm-suite` with `llm` and `suite` as matched words. The original sample returns an empty list for that year. There is only one 2024 passage, so this example tests coverage. See the [retrieval checks](../evaluation/phase1_retrieval_notes.md) for a 2025 query with competing passages.
+The 2024 query above returns `group-llm-suite` with `llm` and `suite` as matched words. The original sample returns an empty list for that year. There is only one 2024 passage, so this example tests coverage. See the [retrieval checks](../evaluation/README.md) for a 2025 query with competing passages.
 
 ## Comparing PDF extractors
 
