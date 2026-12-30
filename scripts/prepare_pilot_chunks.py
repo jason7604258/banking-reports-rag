@@ -1,7 +1,7 @@
 """Build traceable chunks from reviewed PDF source spans, never evaluation answers.
 
-This is an explicit two-page pilot. Annotation boundaries, printed labels and
-scope are manually reviewed, not general-purpose PDF structure detection.
+The original pilot covers two pages from 2025. Use --two-year to add the
+reviewed 2024 passage in a separate output directory.
 """
 from __future__ import annotations
 
@@ -64,8 +64,17 @@ def word_chunks(text: str, max_words: int = 180, overlap_words: int = 30) -> lis
 
 
 def build(root: Path, annotations_path: Path, output: Path,
-          max_words: int = 180, overlap_words: int = 30) -> dict:
+          max_words: int = 180, overlap_words: int = 30, *,
+          additions_path: Path | None = None) -> dict:
     annotations = json.loads(annotations_path.read_text())
+    if additions_path is not None:
+        # Reuse the six reviewed 2025 boundaries without copying them into a second file.
+        additions = json.loads(additions_path.read_text(encoding="utf-8"))
+        if additions["base_corpus_version"] != annotations["corpus_version"]:
+            raise ValueError("Additions require a different base corpus version")
+        annotations["corpus_version"] = additions["corpus_version"]
+        annotations["documents"].extend(additions["documents"])
+        annotations["passages"].extend(additions["passages"])
     extractor_version = version("pypdf")
     if extractor_version != annotations["extractor_version"]:
         raise ValueError("Use the pinned project pypdf version to reproduce source offsets")
@@ -103,7 +112,8 @@ def build(root: Path, annotations_path: Path, output: Path,
             raise ValueError("Reviewed source passages overlap")
         occupied.setdefault(key, []).append((start, end))
         excerpt = raw[start:end]
-        text, repairs = clean_text(excerpt, annotations["typographic_repairs"])
+        # Keep page-specific line-break repairs local to the reviewed passage.
+        text, repairs = clean_text(excerpt, item.get("typographic_repairs", annotations["typographic_repairs"]))
         if item["scope_anchor"] not in text:
             raise ValueError("Declared scope has no matching source anchor")
         source = sources[document_id]
@@ -145,15 +155,21 @@ def build(root: Path, annotations_path: Path, output: Path,
         record["linked_chunk_ids"] = [c["chunk_id"] for c in chunks if c["passage_id"] in record["linked_passage_ids"]]
     if len({c["chunk_id"] for c in chunks}) != len(chunks):
         raise ValueError("Duplicate chunk ID")
+    coverage = f"{len(passages)} manually selected passages. Other passages are outside this sample."
+    # Keep the original six-passage summary reproducible, including its wording.
+    if annotations["corpus_version"] == "phase2-pilot-v1" and len(passages) == 6:
+        coverage = "Six manually selected passages only; not automatic full-corpus extraction."
     summary = {"corpus_version": annotations["corpus_version"], "status": "reviewed_source_pilot_only",
                "reviewed_pages": len(pages), "source_passages": len(passages), "chunks": len(chunks),
                "scopes": dict(Counter(c["entity_scope"] for c in chunks)),
                "max_words": max_words, "overlap_words": overlap_words,
                "annotations_sha256": sha256(annotations_path.read_bytes()),
                "evaluation_files_ingested": False, "search_index_created": False,
-               "limitations": ["Six manually selected passages only; not automatic full-corpus extraction.",
+               "limitations": [coverage,
                                "Other pages, chart artifacts and general reading-order reconstruction remain pending.",
                                "Word counts are not model token counts; no retrieval or LLM quality measured."]}
+    if additions_path is not None:
+        summary["additional_annotations_sha256"] = sha256(additions_path.read_bytes())
     output.mkdir(parents=True, exist_ok=True)
     for filename, records in (("raw_pages.jsonl", pages.values()), ("passages.jsonl", passages), ("chunks.jsonl", chunks)):
         (output / filename).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records))
@@ -166,9 +182,13 @@ if __name__ == "__main__":
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--annotations", type=Path)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--two-year", action="store_true", help="Include the 2024 group LLM Suite passage")
     parser.add_argument("--max-words", type=int, default=180)
     parser.add_argument("--overlap-words", type=int, default=30)
     args = parser.parse_args()
     annotations = args.annotations or args.root / "data/pilot_passage_annotations.json"
-    output = args.output or args.root / "data/processed/phase2_pilot"
-    print(json.dumps(build(args.root, annotations, output, args.max_words, args.overlap_words), indent=2))
+    additions = args.root / "data/two_year_additions.json" if args.two_year else None
+    folder = "phase2_two_year" if args.two_year else "phase2_pilot"
+    output = args.output or args.root / "data/processed" / folder
+    print(json.dumps(build(args.root, annotations, output, args.max_words, args.overlap_words,
+                           additions_path=additions), indent=2))

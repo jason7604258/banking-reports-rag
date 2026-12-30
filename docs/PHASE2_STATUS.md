@@ -1,12 +1,28 @@
-# 第二階段：已開始兩頁資料處理試作
+# 第二階段進度
 
-目前只完成第一個小範圍工作包，**不是完成全文抽取，也不是已可問答的 RAG**。
+兩年樣本涵蓋三個 PDF 頁面中的七個段落。關鍵字搜尋可指定一個年度及業務範圍，跨年比較與生成回答仍待開發。
 
 ## 你選的三題
 
-已記錄 DEV-001、DEV-002、DEV-003 為優先展示題：ICB 的平台、Chase UK 的客戶數與餘額，以及 ICB 的財務列報範圍。三題已與你逐一討論原文；其他七題仍未與你核對。選題紀錄放在 `evaluation/demo_priorities.json`，不會納入搜尋語料。
+DEV-001、DEV-002、DEV-003 仍是優先展示題。另已核對 DEV-006 的年報原文，其他六題待核對。選題紀錄放在 `evaluation/demo_priorities.json`，不會納入搜尋語料。
 
-## 這次實作
+## 2024 與 2025 年合併樣本
+
+在 2024 年報 PDF 第 62 頁（印刷第 60 頁）中欄，營運長的說明提及 LLM Suite 已向全球超過 20 萬名同事推出，並在受控環境中保護客戶和公司資料。這段證據屬於集團層級 `group`，無法據此判定英國員工的實際使用人數。
+
+`data/two_year_additions.json` 記錄這段原文的起迄短語、頁碼、地區與業務範圍。對照 PDF 版面後，只在這段接回換行拆開的 environment 和 enterprise。測試還會核對推廣規模與資料保護兩個重點。
+
+```bash
+python scripts/prepare_pilot_chunks.py --two-year
+python scripts/keyword_search.py "LLM Suite" --year 2024 --two-year
+python scripts/filter_chunks.py --year 2024 --scope group --two-year
+```
+
+新版 `phase2-pilot-v2` 存在 `data/processed/phase2_two_year/`。它直接從兩份 PDF 建立段落，沿用原有六段的界線和文字，另加 `group-llm-suite`。段落名稱沿用，chunk ID 包含版本，因此新版會重建註腳連結。原始樣本可獨立重跑。
+
+DEV-006 從查無結果變為找到第 62 頁，DEV-002 首筆仍是 2025 年 PDF 第 57 頁的 Chase UK 銀行資料。2024 年目前只有一段可供檢索，尚不足以判斷多段競爭時的排序品質。
+
+## 原始 2025 年樣本
 
 從 2025 年報 PDF 第 57、59 頁（已視覺核對的紙面第 55、57 頁），建立六個來源段落：
 
@@ -29,7 +45,7 @@
 
 切段支援可調整的字數上限與重疊，預設 180 個英文空白分詞、重疊 30；這不是 LLM token 數。本次六段都短於上限，所以產生六個 chunk。長段落切分另外有測試，但本次實際來源沒有用到重疊。
 
-## 執行
+## 重建原始樣本
 
 在專案資料夾、已完成第一階段下載及虛擬環境後執行：
 
@@ -56,4 +72,4 @@ python -m unittest discover -s tests -v
 4. 測試適合硬體的 embedding／回答模型，建立向量索引、檢索與附引用的第一版問答。
 5. 建立保留測試集及後續的搜尋比較、API、介面與工程收尾。
 
-目前沒有建立模型、向量庫、搜尋服務或品質成績。此試作只能證明這批來源段落處理可追溯，不能代表一般文件抽取品質或檢索準確率。
+兩版結果可用命令列查詢，詳細對照見[檢索紀錄](../evaluation/phase1_retrieval_notes.md)。目前尚無向量庫、線上服務或獨立測試集成績。

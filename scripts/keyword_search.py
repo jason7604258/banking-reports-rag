@@ -5,7 +5,7 @@ import json
 import re
 from pathlib import Path
 
-from filter_chunks import DEFAULT_CHUNKS, iter_chunks
+from filter_chunks import chunk_path, iter_chunks
 
 
 STOP_WORDS = set(
@@ -57,10 +57,9 @@ def main() -> None:
     parser.add_argument("question", help="English search terms or a question")
     parser.add_argument("--year", type=int, required=True, help="report year to search")
     parser.add_argument("--scope", help="optional exact business label, e.g. Chase_UK")
+    parser.add_argument("--two-year", action="store_true", help="Search the combined 2024 and 2025 sample")
     args = parser.parse_args()
-    if not DEFAULT_CHUNKS.is_file():
-        parser.exit(1, "Pilot passages are missing. Run scripts/prepare_pilot_chunks.py first.\n")
-    hits = search_chunks(args.question, DEFAULT_CHUNKS, report_year=args.year, entity_scope=args.scope)
+    hits = search_chunks(args.question, chunk_path(args.two_year), report_year=args.year, entity_scope=args.scope)
     print(json.dumps(hits, ensure_ascii=False, indent=2))
 
 

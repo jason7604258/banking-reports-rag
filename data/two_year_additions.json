@@ -1,0 +1,31 @@
+{
+  "base_corpus_version": "phase2-pilot-v1",
+  "corpus_version": "phase2-pilot-v2",
+  "documents": [
+    {
+      "document_id": "jpmc_annual_report_2024",
+      "sha256": "78443e60b3188a70673ca7042d0bf9e4dc596d04072af729242886d22bd0a4e3"
+    }
+  ],
+  "passages": [
+    {
+      "passage_id": "group-llm-suite",
+      "document_id": "jpmc_annual_report_2024",
+      "pdf_page_number": 62,
+      "printed_page_label": "60",
+      "letter_id": "coo-2024",
+      "section_path": ["Future-Proofing the Company and Our Operations", "Investing in the Technology of the Future"],
+      "role": "body",
+      "entity_scope": "group",
+      "geography": "global",
+      "scope_anchor": "our colleagues around the world",
+      "start_anchor": "In 2024, we launched our flagship",
+      "end_anchor": "capabilities available on the platform.",
+      "footnote_refs": [],
+      "typographic_repairs": [
+        {"from": "environ- ment", "to": "environment"},
+        {"from": "enter- prise", "to": "enterprise"}
+      ]
+    }
+  ]
+}
