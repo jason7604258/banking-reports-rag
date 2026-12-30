@@ -1,97 +1,63 @@
 # Banking Reports & Digital Strategy RAG Assistant
 
-A Python project for querying annual reports with verifiable evidence and comparing digital strategy disclosures across reporting years. Initial case study: JPMorganChase / Chase.
+Search selected passages from JPMorganChase's 2024 and 2025 annual reports by year and business scope. Each result includes the matching words, passage text, printed page number and a link to the relevant PDF page.
 
-**Status.** Phase 2 includes a keyword search over selected passages from the 2024 and 2025 reports. The original sample contains six 2025 passages. The `--two-year` option adds one 2024 passage about the group-wide LLM Suite rollout. Searches still select one year at a time. Vector retrieval and answer generation are planned.
+**Current implementation** — The keyword search covers seven reviewed passages across three pages. It supports one report year per query. Vector search, generated answers and automated comparisons across years are [planned](docs/PROJECT_PLAN.md).
 
-## Scope
+## Why business scope matters
 
-- Official JPMorganChase annual reports for reporting years 2024 and 2025.
-- Group technology/AI/risk disclosures and Chase consumer banking material.
-- Distinguish JPMorganChase group, US Consumer & Community Banking, and Chase UK / International Consumer Banking. Unknown scope stays unknown.
-- Treat reporting year, publication date and the period of a quoted metric as separate information.
-- English questions and answers first; source document, PDF page and supporting passage accompany factual answers in the planned application.
+The 2025 report discusses Chase UK banking and personal investing on the same page. A search for customer numbers can pick up either business. The pilot labels each passage separately so a query for UK banking balances retrieves the bank's figures without mixing in investment assets.
 
-## Phase 1 setup
+| Query | Year | Scope | Result in the two-year sample |
+| --- | --- | --- | --- |
+| `customers balances` | 2025 | `Chase_UK` | `chase-uk-bank-metrics` · [PDF 57](https://www.jpmorganchase.com/content/dam/jpmc/jpmorgan-chase-and-co/investor-relations/documents/annualreport-2025.pdf#page=57), printed 55 |
+| `LLM Suite` | 2024 | `group` | `group-llm-suite` · [PDF 62](https://www.jpmorganchase.com/content/dam/jpmc/jpmorgan-chase-and-co/investor-relations/documents/annualreport-2024.pdf#page=62), printed 60 |
+| `LLM Suite` | 2024 | `Chase_UK` | `[]` · the sample contains only group-level evidence for that rollout |
 
-Python 3.11 or newer is sufficient for the current source-preparation scripts. Later model and service dependencies will be selected after a small hardware benchmark.
+An empty result describes the limits of the selected sample. It cannot establish whether a business used a particular product.
+
+## Run the search
+
+Use Python 3.11 or later. Run these commands from the repository root in a macOS or Linux shell. The first run downloads two official PDFs. The search runs locally without a model, API key or database.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-phase1.txt
 python scripts/prepare_sources.py --download
-python scripts/audit_sources.py
 python scripts/verify_phase1.py
+python scripts/prepare_pilot_chunks.py --two-year
 ```
 
-`prepare_sources.py --download` downloads a report only when its PDF is missing. It records source URLs, retrieval timestamps, file sizes, page counts and SHA-256 hashes. Re-running it checks the existing snapshot instead of silently replacing documents. Deleting a PDF and downloading it again is still checked against its recorded hash.
-
-On macOS, the downloader also loads OS-provided trusted certificate roots when available. HTTPS certificate and hostname verification remain enabled.
-
-`audit_sources.py` extracts page-level text and creates keyword/page candidates. It does not perform final reading-order reconstruction, chunking, embedding, retrieval or answer generation. Printed page labels in general extraction remain unverified; reviewed evidence pages are recorded separately.
-
-`verify_phase1.py` checks the downloaded hashes and reviewed evidence references. These are source and project-integrity checks, not model-quality scores.
-
-## Phase 2 source-chunk pilot
-
-DEV-001, DEV-002 and DEV-003 are the initial demo priorities. Source review also covers DEV-006. The remaining six development questions and a separate held-out test set still need work.
-
-After the Phase 1 setup, run:
+Reproduce the three examples above with the virtual environment active.
 
 ```bash
-python scripts/prepare_pilot_chunks.py
-python scripts/prepare_pilot_chunks.py --two-year
+python scripts/keyword_search.py "customers balances" --two-year --year 2025 --scope Chase_UK
+python scripts/keyword_search.py "LLM Suite" --two-year --year 2024 --scope group
+python scripts/keyword_search.py "LLM Suite" --two-year --year 2024 --scope Chase_UK
+```
+
+`--two-year` selects the larger sample. `--year` filters it to one report year. Omit `--scope` to search all business labels for that year. To reproduce the original six-passage sample, run `python scripts/prepare_pilot_chunks.py` and omit `--two-year` from the query.
+
+## Verify the results
+
+```bash
 python -m unittest discover -s tests -v
 ```
 
-The pilot reads the pinned PDF snapshot directly and writes raw pages, reviewed passages, source-linked chunks and a summary to `data/processed/phase2_pilot/`. The current six passages all fit below the default 180-word limit, yielding six chunks; overlapping splits are tested separately. Counts are whitespace-delimited words, not model tokens.
+The tests cover source references, business boundaries, footnote links, word matching and the original sample's behaviour after adding the 2024 passage. The optional [PDF extraction comparison](docs/DATA_PROCESSING.md#comparing-pdf-extractors) requires PyMuPDF. Its PDF integration tests skip when that dependency is missing.
 
-The second command reuses the six source boundaries and adds the reviewed passage from PDF page 62 (printed page 60) of the 2024 report. It writes seven chunks to `data/processed/phase2_two_year/` and leaves the original output in place. Source anchors, printed labels, business scope and typographic repairs are reviewed manually. Ingestion reads the PDFs independently of evaluation questions and answers. See [Phase 2 notes](docs/PHASE2_STATUS.md) for coverage and limitations.
+## Technical documentation
 
-## Search the pilot passages
+| Guide | Use it to |
+| --- | --- |
+| [Source audit](docs/SOURCE_AUDIT.md) | Verify the PDF snapshot, reproduce the 736-page text audit and check printed page numbers. |
+| [Data processing](docs/DATA_PROCESSING.md) | Trace a search result back to the source, inspect passage boundaries and compare PDF extractors. |
+| [Retrieval examples](evaluation/phase1_retrieval_notes.md) | Inspect successful matches, a weak match and the effect of adding 2024 evidence. |
+| [Project plan](docs/PROJECT_PLAN.md) | Review the proposed architecture, evaluation design and release criteria. |
 
-From the repository root, use `--two-year` to select the larger sample and `--year` to filter results. Omitting `--two-year` selects the original six passages.
+## Sources and attribution
 
-```bash
-python scripts/keyword_search.py "What customer and balance figures does the 2025 report disclose for Chase UK?" --year 2025
-python scripts/keyword_search.py "customers balances" --year 2025 --scope Chase_UK
-python scripts/keyword_search.py "LLM Suite" --two-year --year 2024 --scope group
-python scripts/keyword_search.py "customers balances" --two-year --year 2025 --scope Chase_UK
-```
+This independent project uses [official annual reports](data/source_manifest.json). The PDFs, extracted text and generated search files stay local. The repository includes the source references, annotations and code needed to reproduce the pilot.
 
-The search first selects the requested report year and optional exact business label. It ranks passages by the number of distinct query words found in the original passage text. The JSON results include the matched words, excerpt, business label, printed page and a link to the official PDF page. An empty list means the search found no matching passage in the selected pilot data. The retrieval checks and an example of a weak match are in [the pilot notes](evaluation/phase1_retrieval_notes.md).
-
-## Files
-
-- `data/source_manifest.json`: exact local source snapshot and official URLs.
-- `data/pilot_passage_annotations.json`: reviewed source-span boundaries and metadata for the small Phase 2 pilot.
-- `data/two_year_additions.json` adds the 2024 page reference, anchors and two line-break repairs.
-- `data/raw/`: original PDFs, excluded from Git.
-- `data/processed/`: generated text/audits, excluded from Git.
-- `evaluation/dev_questions.json`: the initial development questions and their reviewed evidence. Never ingest evaluation answers into a future RAG index.
-- `evaluation/evidence_review.json`: reviewed page references, text anchors and review notes for this source snapshot.
-- `docs/PROJECT_PLAN.md`: development plan, architecture and later evaluation scope.
-- `docs/PHASE1_STATUS.md`: source preparation and environment findings.
-- `docs/PHASE2_STATUS.md`: the current pilot, explicit limits and remaining Phase 2 work.
-- `evaluation/demo_priorities.json`: the three user-selected development questions; excluded from ingestion.
-- `tests/`: source provenance, scope separation and footnote regression checks using the standard library.
-- `docs/FIRST_10_QUESTIONS.md`: Chinese guide to the initial development questions.
-- `scripts/`: reproducible source preparation and verification.
-
-## Planned sequence
-
-1. Source scope, exact report versions and initial evidence questions.
-2. Reliable extraction, section-aware chunks and scope metadata.
-3. Dense retrieval and cited answer baseline.
-4. Fixed development/test split and evaluation.
-5. BM25/RRF and reranking comparison.
-6. FastAPI, Streamlit, testing, Docker/CI and demo.
-
-LoRA and complex financial-table reasoning are later experiments, dependent on a measured need.
-
-## References and source handling
-
-Architecture reference: [choeyunbeom/arxiv_rag_system](https://github.com/choeyunbeom/arxiv_rag_system). This implementation was written for this project; no source code from that repository has been copied.
-
-Annual reports remain their respective owner's material. Raw PDFs and generated full-text exports are kept outside Git tracking; official download URLs and local preparation scripts are provided. This is an independent learning/portfolio project.
+The [arXiv RAG System](https://github.com/choeyunbeom/arxiv_rag_system) informed the planned retrieval experiments. The implementation here was written independently for banking disclosures.
